@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retribuciones Predoctorales y Posdoctorales 2026 — Portal de Transparencia UCM</title>
+<meta name="description" content="Retribuciones del Personal Investigador Predoctoral y Posdoctoral de la Universidad Complutense de Madrid. Portal de Transparencia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --rojo: #b71234;
+  --rojo-dk: #8b0d27;
+  --rojo-lt: #f5e6ea;
+  --rojo-pale: #fef7f8;
+  --negro: #1a1a1a;
+  --gris: #4b5563;
+  --gris-m: #6b7280;
+  --gris-c: #f3f4f6;
+  --borde: #e5e7eb;
+  --blanco: #ffffff;
+  --fn: 'DM Sans', system-ui, sans-serif;
+  --fs: 'Source Serif 4', Georgia, serif;
+  --radius: 10px;
+  --tr: .18s ease;
+}
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box }
+html { scroll-behavior:smooth; font-size:16px }
+body {
+  font-family: var(--fn);
+  background: #eef0f4;
+  color: var(--negro);
+  min-height: 100vh;
+  padding: 24px 16px 60px;
+  line-height: 1.6;
+}
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+/* ── HEADER ── */
+.hdr {
+  background: linear-gradient(135deg, var(--rojo) 0%, var(--rojo-dk) 100%);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 24px 32px 22px;
+  display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+}
+.hdr-escudo {
+  width: 52px; height: 52px;
+  background: rgba(255,255,255,.15); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,.25);
+}
+.hdr-text h1 { font-family: var(--fs); font-size: 22px; font-weight: 600; color: #fff; line-height: 1.2; }
+.hdr-text p { font-size: 12.5px; color: rgba(255,255,255,.75); margin-top: 4px; font-weight: 400; }
+.hdr-text p a { color: rgba(255,255,255,.9); text-decoration: underline; text-underline-offset: 2px; }
+.hdr-text p a:hover { color: #fff; }
+
+/* ── TOOLBAR ── */
+.toolbar {
+  background: var(--blanco);
+  border: 1px solid var(--borde); border-top: none;
+  padding: 14px 32px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.ctrl-group { display:flex; flex-direction:column; gap:3px; }
+.ctrl-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--gris-m); }
+.tab-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.tbtn {
+  padding: 7px 16px; border: 2px solid var(--borde); border-radius: 7px;
+  background: var(--blanco); color: var(--gris);
+  font-family: var(--fn); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all var(--tr); white-space: nowrap;
+}
+.tbtn:hover { border-color: var(--rojo); color: var(--rojo); }
+.tbtn.act {
+  background: var(--rojo); border-color: var(--rojo); color: #fff;
+  box-shadow: 0 2px 8px rgba(183,18,52,.3);
+}
+.export-group { display:flex; gap:8px; margin-left:auto; }
+.ebtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border: none; border-radius: 7px;
+  font-family: var(--fn); font-size: 12px; font-weight: 700;
+  cursor: pointer; color: #fff; letter-spacing: .02em;
+  transition: all var(--tr); white-space: nowrap;
+}
+.ebtn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.ebtn.xlsx { background: #1d6f42; }
+.ebtn.csv  { background: #155d36; }
+.ebtn svg  { width:14px; height:14px; flex-shrink:0; }
+
+/* ── MAIN ── */
+.main {
+  background: var(--blanco);
+  border: 1px solid var(--borde); border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 28px 32px 40px;
+}
+
+/* ── KPI ── */
+.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 30px; }
+.kpi {
+  background: var(--rojo-pale);
+  border: 1px solid var(--rojo-lt); border-top: 3px solid var(--rojo);
+  border-radius: var(--radius); padding: 16px 18px 14px;
+  transition: box-shadow var(--tr), transform var(--tr);
+}
+.kpi:hover { box-shadow: 0 4px 16px rgba(183,18,52,.1); transform: translateY(-2px); }
+.kpi-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--gris-m); margin-bottom: 6px; }
+.kpi-val { font-family: var(--fs); font-size: 22px; color: var(--rojo); line-height: 1.1; margin-bottom: 3px; }
+.kpi-sub { font-size: 11px; color: var(--gris-m); }
+
+/* ── SECTION ── */
+.sec-hdr {
+  display: flex; align-items: baseline; gap: 12px;
+  margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 2px solid var(--rojo-lt); flex-wrap: wrap;
+}
+.sec-hdr h2 { font-family: var(--fs); font-size: 18px; font-weight: 400; color: var(--rojo-dk); }
+.sec-tag { font-size: 11px; color: var(--gris-m); font-style: italic; }
+.section-block { margin-bottom: 36px; }
+
+/* ── NOTE ── */
+.nota {
+  background: #fff8e1; border: 1px solid #ffe082;
+  border-left: 4px solid #f59e0b; border-radius: 7px;
+  padding: 9px 14px; font-size: 12.5px; color: #78350f;
+  margin-bottom: 24px; line-height: 1.5;
+}
+.nota-info {
+  background: #eff6ff; border: 1px solid #bfdbfe;
+  border-left: 4px solid #3b82f6; border-radius: 7px;
+  padding: 9px 14px; font-size: 12.5px; color: #1e40af;
+  margin-bottom: 20px; line-height: 1.5;
+}
+
+/* ── TABLE ── */
+.tw {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border-radius: 8px; border: 1px solid var(--borde);
+  box-shadow: 0 1px 4px rgba(0,0,0,.04); margin-bottom: 8px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead tr { background: linear-gradient(135deg, var(--rojo) 0%, var(--rojo-dk) 100%); }
+thead th {
+  padding: 11px 14px; text-align: left;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: #fff; white-space: nowrap; vertical-align: bottom;
+}
+thead th.num { text-align: right; }
+.subhdr td {
+  background: #f9eaed;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--rojo-dk); padding: 6px 14px;
+  border-bottom: 1px solid var(--rojo-lt);
+}
+tbody tr { border-bottom: 1px solid var(--borde); transition: background var(--tr); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--rojo-pale); }
+tbody tr:nth-child(even):not(.subhdr) { background: #fafafa; }
+tbody tr:nth-child(even):not(.subhdr):hover { background: var(--rojo-pale); }
+td { padding: 10px 14px; vertical-align: middle; }
+td.cat { font-weight: 600; color: var(--negro); }
+td.anio { color: var(--gris-m); font-size: 12px; font-weight: 500; }
+td.num { text-align: right; white-space: nowrap; }
+td.nota-cell { font-size: 11.5px; color: var(--gris-m); font-style: italic; }
+.ba { display: inline-block; background: #dbeafe; color: #1e40af; border-radius: 5px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.bm { display: inline-block; background: #dcfce7; color: #166534; border-radius: 5px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.be { display: inline-block; background: #fef3c7; color: #92400e; border-radius: 5px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.bp { display: inline-block; background: #ede9fe; color: #5b21b6; border-radius: 5px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.bv { display: inline-block; background: #ecfdf5; color: #065f46; border-radius: 5px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.variable { display: inline-block; background: #f3f4f6; color: #6b7280; border-radius: 5px; padding: 2px 9px; font-size: 12px; font-style: italic; white-space: nowrap; }
+
+/* ── INFO BOX ── */
+.info-box {
+  background: var(--gris-c); border: 1px solid var(--borde);
+  border-radius: 8px; padding: 12px 16px; font-size: 12px;
+  color: var(--gris); line-height: 1.6; margin-top: 10px;
+}
+
+/* ── TRIENIO BOX ── */
+.trienio-card {
+  background: var(--rojo-pale); border: 1px solid var(--rojo-lt);
+  border-radius: 8px; padding: 14px 16px;
+  display: inline-flex; flex-direction: column; gap: 4px;
+  min-width: 200px;
+}
+.trienio-card .t-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gris-m); }
+.trienio-card .t-val { font-family: var(--fs); font-size: 24px; color: var(--rojo); }
+.trienio-card .t-sub { font-size: 11px; color: var(--gris-m); }
+
+/* ── FUENTE ── */
+.fuente {
+  margin-top: 28px; font-size: 12px; color: var(--gris-m);
+  line-height: 1.6; border-top: 1px solid var(--borde); padding-top: 16px;
+}
+.fuente a { color: var(--rojo-dk); text-decoration: none; font-weight: 600; }
+.fuente a:hover { text-decoration: underline; }
+
+/* ── FOOTER ── */
+.footer { text-align: center; margin-top: 24px; font-size: 12px; color: var(--gris-m); }
+.footer a { color: var(--rojo-dk); text-decoration: none; font-weight: 600; }
+
+/* ── HIDDEN SECTIONS ── */
+.tab-section { display: none; }
+.tab-section.active { display: block; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  body { padding: 12px 8px 40px; }
+  .hdr { padding: 18px 20px; }
+  .hdr-text h1 { font-size: 17px; }
+  .toolbar { padding: 12px 20px; gap: 10px; }
+  .main { padding: 20px 20px 32px; }
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .export-group { margin-left: 0; }
+}
+@media (max-width: 500px) {
+  .hdr-escudo { display: none; }
+  .kpi-row { grid-template-columns: 1fr; }
+  .tab-btns { flex-wrap: wrap; }
+  .tbtn { font-size: 12px; padding: 6px 12px; }
+  .ebtn { font-size: 11px; padding: 7px 12px; }
+}
+:focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hdr">
+    <div class="hdr-escudo" aria-hidden="true">🔬</div>
+    <div class="hdr-text">
+      <h1>Retribuciones Personal Investigador Predoctoral y Posdoctoral 2026</h1>
+      <p>
+        Subida salarial 1,5% · Trienio 53,04 €/mes ·
+        <a href="https://www.ucm.es/portaldetransparencia" target="_blank" rel="noopener">Portal de Transparencia UCM</a>
+      </p>
+    </div>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Filtros y exportación">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Colectivo</span>
+      <div class="tab-btns" id="tab-btns">
+        <button class="tbtn act" data-tab="predoctorales" onclick="setTab('predoctorales')">Predoctorales</button>
+        <button class="tbtn" data-tab="posdoctorales" onclick="setTab('posdoctorales')">Posdoctorales</button>
+      </div>
+    </div>
+    <div class="export-group">
+      <button class="ebtn xlsx" onclick="exportXLSX()" aria-label="Descargar Excel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        Excel (.xlsx)
+      </button>
+      <button class="ebtn csv" onclick="exportCSV()" aria-label="Descargar CSV">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        CSV
+      </button>
+    </div>
+  </div>
+
+  <main class="main">
+
+    <!-- ══════════════════ PREDOCTORALES ══════════════════ -->
+    <div id="tab-predoctorales" class="tab-section active">
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-lbl">Año / Subida salarial</div>
+          <div class="kpi-val">2026</div>
+          <div class="kpi-sub">+1,5% sobre cantidades de 2025</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Trienio</div>
+          <div class="kpi-val">53,04 €/mes</div>
+          <div class="kpi-sub">Incremento por cada 3 años de antigüedad</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Salario máximo predoctoral</div>
+          <div class="kpi-val">2.121,34 €</div>
+          <div class="kpi-sub">FPI CT65/25 · 12 pagas · cualquier año</div>
+        </div>
+      </div>
+
+      <div class="nota">
+        ⚠️ Los contratos <strong>MARIE CURIE y UNA4CARRER</strong> están excluidos de la subida salarial del 1,5%, pero <strong>sí</strong> les aplica la subida del trienio.
+      </div>
+
+      <!-- UCM -->
+      <div class="section-block">
+        <div class="sec-hdr">
+          <h2>Predoctorales UCM</h2>
+          <span class="sec-tag">14 pagas · salario bruto mensual</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th scope="col">Año de contrato</th>
+              <th scope="col" class="num" style="min-width:160px">Salario bruto mensual</th>
+              <th scope="col" class="num" style="min-width:160px">Total anual (× 14)</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="cat">1º AÑO</td><td class="num"><span class="bm">1.357,66 €</span></td><td class="num"><span class="ba">19.007,24 €</span></td></tr>
+              <tr><td class="cat">2º AÑO</td><td class="num"><span class="bm">1.357,66 €</span></td><td class="num"><span class="ba">19.007,24 €</span></td></tr>
+              <tr><td class="cat">3º AÑO</td><td class="num"><span class="bm">1.454,63 €</span></td><td class="num"><span class="ba">20.364,82 €</span></td></tr>
+              <tr><td class="cat">4º AÑO</td><td class="num"><span class="bm">1.818,29 €</span></td><td class="num"><span class="ba">25.456,06 €</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FPU -->
+      <div class="section-block">
+        <div class="sec-hdr">
+          <h2>Predoctorales FPU</h2>
+          <span class="sec-tag">14 pagas · salario bruto mensual · múltiples convocatorias</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th scope="col" style="min-width:220px">Convocatoria</th>
+              <th scope="col">Año</th>
+              <th scope="col" class="num" style="min-width:160px">Salario bruto mensual</th>
+              <th scope="col" class="num" style="min-width:160px">Total anual (× 14)</th>
+            </tr></thead>
+            <tbody>
+              <tr class="subhdr"><td colspan="4">FPU (convocatoria general)</td></tr>
+              <tr><td class="cat">FPU general</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.357,66 €</span></td><td class="num"><span class="ba">19.007,24 €</span></td></tr>
+              <tr><td class="cat">FPU general</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.357,66 €</span></td><td class="num"><span class="ba">19.007,24 €</span></td></tr>
+              <tr><td class="cat">FPU general</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">1.454,63 €</span></td><td class="num"><span class="ba">20.364,82 €</span></td></tr>
+              <tr><td class="cat">FPU general</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">1.818,29 €</span></td><td class="num"><span class="ba">25.456,06 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPU Convocatoria CT64/22</td></tr>
+              <tr><td class="cat">CT64/22</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.357,66 €</span></td><td class="num"><span class="ba">19.007,24 €</span></td></tr>
+              <tr><td class="cat">CT64/22</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.398,59 €</span></td><td class="num"><span class="ba">19.580,26 €</span></td></tr>
+              <tr><td class="cat">CT64/22</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">1.748,24 €</span></td><td class="num"><span class="ba">24.475,36 €</span></td></tr>
+              <tr><td class="cat">CT64/22</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">1.818,29 €</span></td><td class="num"><span class="ba">25.456,06 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPU Convocatoria CT84/23</td></tr>
+              <tr><td class="cat">CT84/23</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.413,87 €</span></td><td class="num"><span class="ba">19.794,18 €</span></td></tr>
+              <tr><td class="cat">CT84/23</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.766,56 €</span></td><td class="num"><span class="ba">24.731,84 €</span></td></tr>
+              <tr><td class="cat">CT84/23</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">1.766,56 €</span></td><td class="num"><span class="ba">24.731,84 €</span></td></tr>
+              <tr><td class="cat">CT84/23</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">1.818,29 €</span></td><td class="num"><span class="ba">25.456,06 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPU Convocatoria CT1/25</td></tr>
+              <tr><td class="cat">CT1/25</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.810,25 €</span></td><td class="num"><span class="ba">25.343,50 €</span></td></tr>
+              <tr><td class="cat">CT1/25</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.810,25 €</span></td><td class="num"><span class="ba">25.343,50 €</span></td></tr>
+              <tr><td class="cat">CT1/25</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">1.810,25 €</span></td><td class="num"><span class="ba">25.343,50 €</span></td></tr>
+              <tr><td class="cat">CT1/25</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">1.818,29 €</span></td><td class="num"><span class="ba">25.456,06 €</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FPI -->
+      <div class="section-block">
+        <div class="sec-hdr">
+          <h2>Predoctorales FPI</h2>
+          <span class="sec-tag">12 pagas · salario bruto mensual · múltiples convocatorias</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th scope="col" style="min-width:220px">Convocatoria</th>
+              <th scope="col">Año</th>
+              <th scope="col" class="num" style="min-width:160px">Salario bruto mensual</th>
+              <th scope="col" class="num" style="min-width:160px">Total anual (× 12)</th>
+            </tr></thead>
+            <tbody>
+              <tr class="subhdr"><td colspan="4">FPI (convocatoria general)</td></tr>
+              <tr><td class="cat">FPI general</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.583,93 €</span></td><td class="num"><span class="ba">19.007,16 €</span></td></tr>
+              <tr><td class="cat">FPI general</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.583,93 €</span></td><td class="num"><span class="ba">19.007,16 €</span></td></tr>
+              <tr><td class="cat">FPI general</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">1.697,07 €</span></td><td class="num"><span class="ba">20.364,84 €</span></td></tr>
+              <tr><td class="cat">FPI general</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPI Convocatoria CT62/23</td></tr>
+              <tr><td class="cat">CT62/23</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.583,93 €</span></td><td class="num"><span class="ba">19.007,16 €</span></td></tr>
+              <tr><td class="cat">CT62/23</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.697,07 €</span></td><td class="num"><span class="ba">20.364,84 €</span></td></tr>
+              <tr><td class="cat">CT62/23</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT62/23</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPI Convocatoria CT62/22</td></tr>
+              <tr><td class="cat">CT62/22</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.583,93 €</span></td><td class="num"><span class="ba">19.007,16 €</span></td></tr>
+              <tr><td class="cat">CT62/22</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.631,74 €</span></td><td class="num"><span class="ba">19.580,88 €</span></td></tr>
+              <tr><td class="cat">CT62/22</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">2.039,67 €</span></td><td class="num"><span class="ba">24.476,04 €</span></td></tr>
+              <tr><td class="cat">CT62/22</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPI Convocatoria CT21/24</td></tr>
+              <tr><td class="cat">CT21/24</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.583,93 €</span></td><td class="num"><span class="ba">19.007,16 €</span></td></tr>
+              <tr><td class="cat">CT21/24</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.697,07 €</span></td><td class="num"><span class="ba">20.364,84 €</span></td></tr>
+              <tr><td class="cat">CT21/24</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT21/24</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPI Convocatoria CT57/24</td></tr>
+              <tr><td class="cat">CT57/24</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.697,07 €</span></td><td class="num"><span class="ba">20.364,84 €</span></td></tr>
+              <tr><td class="cat">CT57/24</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT57/24</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT57/24</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPI Convocatoria CT74/24</td></tr>
+              <tr><td class="cat">CT74/24</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.697,07 €</span></td><td class="num"><span class="ba">20.364,84 €</span></td></tr>
+              <tr><td class="cat">CT74/24</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT74/24</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT74/24</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPI Convocatoria CT50/25</td></tr>
+              <tr><td class="cat">CT50/25</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.697,07 €</span></td><td class="num"><span class="ba">20.364,84 €</span></td></tr>
+              <tr><td class="cat">CT50/25</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT50/25</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT50/25</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="4">FPI CT65/25 (tarifa plana)</td></tr>
+              <tr><td class="cat">CT65/25</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT65/25</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT65/25</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+              <tr><td class="cat">CT65/25</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.121,34 €</span></td><td class="num"><span class="ba">25.456,08 €</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CM -->
+      <div class="section-block">
+        <div class="sec-hdr">
+          <h2>Predoctorales Comunidad de Madrid</h2>
+          <span class="sec-tag">Convocatorias CM · salario bruto mensual</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th scope="col" style="min-width:280px">Convocatoria</th>
+              <th scope="col">Año</th>
+              <th scope="col" class="num" style="min-width:160px">Salario bruto mensual</th>
+            </tr></thead>
+            <tbody>
+              <tr class="subhdr"><td colspan="3">Convocatorias 2022 y 2023 (CT65/22 y CT85/23)</td></tr>
+              <tr><td class="cat">CT65/22 · CT85/23</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.510,45 €</span></td></tr>
+              <tr><td class="cat">CT65/22 · CT85/23</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.510,45 €</span></td></tr>
+              <tr><td class="cat">CT65/22 · CT85/23</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">1.618,34 €</span></td></tr>
+              <tr><td class="cat">CT65/22 · CT85/23</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">2.022,92 €</span></td></tr>
+
+              <tr class="subhdr"><td colspan="3">Convocatoria 2024 (CT2/25)</td></tr>
+              <tr><td class="cat">CT2/25 (Conv. 2024)</td><td class="anio">1º AÑO</td><td class="num"><span class="bm">1.357,66 €</span></td></tr>
+              <tr><td class="cat">CT2/25 (Conv. 2024)</td><td class="anio">2º AÑO</td><td class="num"><span class="bm">1.357,66 €</span></td></tr>
+              <tr><td class="cat">CT2/25 (Conv. 2024)</td><td class="anio">3º AÑO</td><td class="num"><span class="bm">1.454,63 €</span></td></tr>
+              <tr><td class="cat">CT2/25 (Conv. 2024)</td><td class="anio">4º AÑO</td><td class="num"><span class="bm">1.818,29 €</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OTROS -->
+      <div class="section-block">
+        <div class="sec-hdr">
+          <h2>Predoctorales de otros organismos</h2>
+          <span class="sec-tag">Salario variable según convocatoria</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th scope="col">Tipo de contrato</th>
+              <th scope="col" class="num">Salario bruto mensual</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td class="cat">Predoctorales otros organismos<br><small style="font-weight:400;color:var(--gris-m)">REPSOL, Fundación Tatiana, La Caixa, etc.</small></td>
+                <td class="num"><span class="variable">Depende de cada convocatoria</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Contratos predoctorales Marie Curie<br><small style="font-weight:400;color:var(--gris-m)">Cada empleado tiene un salario según indicación de la fundación</small></td>
+                <td class="num"><span class="variable">Depende de la convocatoria</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info-box">
+          Los colectivos <strong>MARIE CURIE y UNA4CARRER</strong> están excluidos de la subida salarial del 1,5%, pero sí les aplica la subida del importe del trienio.
+        </div>
+      </div>
+
+    </div><!-- /tab-predoctorales -->
+
+
+    <!-- ══════════════════ POSDOCTORALES ══════════════════ -->
+    <div id="tab-posdoctorales" class="tab-section">
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-lbl">Año / Subida salarial</div>
+          <div class="kpi-val">2026</div>
+          <div class="kpi-sub">+1,5% sobre cantidades de 2025</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Salario máximo (14 pagas)</div>
+          <div class="kpi-val">6.020,30 €</div>
+          <div class="kpi-sub">Contrato Posdoctoral ATRAE</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Salario máximo (12 pagas)</div>
+          <div class="kpi-val">4.234,08 €</div>
+          <div class="kpi-sub">Atracción de Talento César Nombela 2023</div>
+        </div>
+      </div>
+
+      <!-- POSD 14 PAGAS -->
+      <div class="section-block">
+        <div class="sec-hdr">
+          <h2>Posdoctorales — 14 pagas</h2>
+          <span class="sec-tag">Salario bruto mensual</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th scope="col" style="min-width:280px">Programa / Convocatoria</th>
+              <th scope="col" class="num" style="min-width:160px">Salario bruto mensual</th>
+              <th scope="col" class="num" style="min-width:160px">Total anual (× 14)</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td class="cat">Ramón y Cajal · Acceso general<br><small style="font-weight:400;color:var(--gris-m)">Anterior convocatoria 2021</small></td>
+                <td class="num"><span class="bp">2.848,19 €</span></td>
+                <td class="num"><span class="ba">39.874,66 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Atracción de Talento — Modalidad 1</td>
+                <td class="num"><span class="bp">3.646,82 €</span></td>
+                <td class="num"><span class="ba">51.055,48 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Atracción de Talento — Modalidad 2</td>
+                <td class="num"><span class="bp">2.676,58 €</span></td>
+                <td class="num"><span class="ba">37.472,12 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Beatriz Galindo 2022 Junior</td>
+                <td class="num"><span class="bp">2.890,28 €</span></td>
+                <td class="num"><span class="ba">40.463,92 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Beatriz Galindo 2022 Senior</td>
+                <td class="num"><span class="bp">5.550,71 €</span></td>
+                <td class="num"><span class="ba">77.709,94 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Contrato Posdoctoral ATRAE</td>
+                <td class="num"><span class="bp">6.020,30 €</span></td>
+                <td class="num"><span class="ba">84.284,20 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Atracción del Talento César Nombela 2025</td>
+                <td class="num"><span class="bp">3.262,50 €</span></td>
+                <td class="num"><span class="ba">45.675,00 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Contratos Posd. Beatriz Galindo 2025</td>
+                <td class="num"><span class="bp">2.798,13 €</span></td>
+                <td class="num"><span class="ba">39.173,82 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Posdoctorales Harvard 2025</td>
+                <td class="num"><span class="bp">2.009,25 €</span></td>
+                <td class="num"><span class="ba">28.129,50 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Ramón Areces 2025<br><small style="font-weight:400;color:var(--gris-m)">Convocatoria 2025</small></td>
+                <td class="num"><span class="bp">2.770,38 €</span></td>
+                <td class="num"><span class="ba">38.785,32 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Ramón Areces 2026<br><small style="font-weight:400;color:var(--gris-m)">Convocatoria 2026</small></td>
+                <td class="num"><span class="bp">2.783,74 €</span></td>
+                <td class="num"><span class="ba">38.972,36 €</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- POSD 12 PAGAS -->
+      <div class="section-block">
+        <div class="sec-hdr">
+          <h2>Posdoctorales — 12 pagas</h2>
+          <span class="sec-tag">Salario bruto mensual</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th scope="col" style="min-width:280px">Programa / Convocatoria</th>
+              <th scope="col" class="num" style="min-width:160px">Salario bruto mensual</th>
+              <th scope="col" class="num" style="min-width:160px">Total anual (× 12)</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td class="cat">Ramón y Cajal 2021</td>
+                <td class="num"><span class="be">3.323,71 €</span></td>
+                <td class="num"><span class="ba">39.884,52 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Ramón y Cajal 2021 — Joven investigador</td>
+                <td class="num"><span class="be">2.989,10 €</span></td>
+                <td class="num"><span class="ba">35.869,20 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">RyC 2021 — Segunda fase</td>
+                <td class="num"><span class="be">3.374,88 €</span></td>
+                <td class="num"><span class="ba">40.498,56 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Ramón y Cajal 2022</td>
+                <td class="num"><span class="be">3.306,84 €</span></td>
+                <td class="num"><span class="ba">39.682,08 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Atracción de Talento César Nombela 2023</td>
+                <td class="num"><span class="be">4.234,08 €</span></td>
+                <td class="num"><span class="ba">50.808,96 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Atracción del Talento César Nombela 2024</td>
+                <td class="num"><span class="be">3.467,92 €</span></td>
+                <td class="num"><span class="ba">41.615,04 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Juan de la Cierva 2022</td>
+                <td class="num"><span class="be">2.252,95 €</span></td>
+                <td class="num"><span class="ba">27.035,40 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Juan de la Cierva 2023</td>
+                <td class="num"><span class="be">2.427,55 €</span></td>
+                <td class="num"><span class="ba">29.130,60 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Juan de la Cierva 2024</td>
+                <td class="num"><span class="be">2.537,50 €</span></td>
+                <td class="num"><span class="ba">30.450,00 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Ramón y Cajal 2023</td>
+                <td class="num"><span class="be">3.290,40 €</span></td>
+                <td class="num"><span class="ba">39.484,80 €</span></td>
+              </tr>
+              <tr>
+                <td class="cat">Ramón y Cajal 2024</td>
+                <td class="num"><span class="be">3.210,14 €</span></td>
+                <td class="num"><span class="ba">38.521,68 €</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info-box">
+          El <strong>total anual</strong> se calcula como: Salario bruto mensual × 12 pagas. Para los contratos de 14 pagas, el cálculo es: Salario bruto mensual × 14 pagas.
+        </div>
+      </div>
+
+    </div><!-- /tab-posdoctorales -->
+
+    <div class="fuente">
+      <strong>Fuente:</strong>
+      <a href="https://www.ucm.es/pinves" target="_blank" rel="noopener">
+        Servicio de Administración del Personal Investigador – UCM
+      </a>
+      &nbsp;·&nbsp; Datos fuente: <strong>Tabla de retribuciones predoctorales y posdoctorales 2026</strong>
+      &nbsp;·&nbsp; Subida salarial: <strong>1,5%</strong> sobre cantidades de 2025
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>© Universidad Complutense de Madrid · <a href="https://www.ucm.es/portaldetransparencia" target="_blank" rel="noopener">Portal de Transparencia</a></p>
+  </footer>
+
+</div>
+
+<script>
+'use strict';
+
+let currentTab = 'predoctorales';
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.toggle('act', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tab));
+}
+
+/* ══════════════════════════
+   EXPORTACIÓN
+══════════════════════════ */
+function buildExportRows() {
+  const rows = [
+    ['Universidad Complutense de Madrid — Retribuciones Personal Investigador Predoctoral y Posdoctoral 2026'],
+    ['Fuente: Servicio de Administración del Personal Investigador · Subida salarial: 1,5% sobre cantidades de 2025'],
+    ['Nota: Los colectivos MARIE CURIE y UNA4CARRER están excluidos de la subida salarial, pero sí aplica la subida del trienio, Trienio: 53,04 €/mes.'],
+    [],
+    ['PREDOCTORALES UCM — 14 pagas'],
+    ['Convocatoria', 'Año', 'Salario bruto mensual (€)', 'Total anual (€)'],
+    ['UCM', '1º AÑO', 1357.66, 19007.24],
+    ['UCM', '2º AÑO', 1357.66, 19007.24],
+    ['UCM', '3º AÑO', 1454.63, 20364.82],
+    ['UCM', '4º AÑO', 1818.29, 25456.06],
+    [],
+    ['FPU general — 14 pagas'],
+    ['Convocatoria', 'Año', 'Salario bruto mensual (€)', 'Total anual (€)'],
+    ['FPU general', '1º AÑO', 1357.66, 19007.24],
+    ['FPU general', '2º AÑO', 1357.66, 19007.24],
+    ['FPU general', '3º AÑO', 1454.63, 20364.82],
+    ['FPU general', '4º AÑO', 1818.29, 25456.06],
+    [],
+    ['FPU CT64/22 — 14 pagas'],
+    ['CT64/22', '1º AÑO', 1357.66, 19007.24],
+    ['CT64/22', '2º AÑO', 1398.59, 19580.26],
+    ['CT64/22', '3º AÑO', 1748.24, 24475.36],
+    ['CT64/22', '4º AÑO', 1818.29, 25456.06],
+    [],
+    ['FPU CT84/23 — 14 pagas'],
+    ['CT84/23', '1º AÑO', 1413.87, 19794.18],
+    ['CT84/23', '2º AÑO', 1766.56, 24731.84],
+    ['CT84/23', '3º AÑO', 1766.56, 24731.84],
+    ['CT84/23', '4º AÑO', 1818.29, 25456.06],
+    [],
+    ['FPU CT1/25 — 14 pagas'],
+    ['CT1/25', '1º AÑO', 1810.25, 25343.5],
+    ['CT1/25', '2º AÑO', 1810.25, 25343.5],
+    ['CT1/25', '3º AÑO', 1810.25, 25343.5],
+    ['CT1/25', '4º AÑO', 1818.29, 25456.06],
+    [],
+    ['FPI general — 12 pagas'],
+    ['Convocatoria', 'Año', 'Salario bruto mensual (€)', 'Total anual (€)'],
+    ['FPI general', '1º AÑO', 1583.93, 19007.16],
+    ['FPI general', '2º AÑO', 1583.93, 19007.16],
+    ['FPI general', '3º AÑO', 1697.07, 20364.84],
+    ['FPI general', '4º AÑO', 2121.34, 25456.08],
+    [],
+    ['FPI CT62/23 — 12 pagas'],
+    ['CT62/23', '1º AÑO', 1583.93, 19007.16],
+    ['CT62/23', '2º AÑO', 1697.07, 20364.84],
+    ['CT62/23', '3º AÑO', 2121.34, 25456.08],
+    ['CT62/23', '4º AÑO', 2121.34, 25456.08],
+    [],
+    ['FPI CT62/22 — 12 pagas'],
+    ['CT62/22', '1º AÑO', 1583.93, 19007.16],
+    ['CT62/22', '2º AÑO', 1631.74, 19580.88],
+    ['CT62/22', '3º AÑO', 2039.67, 24476.04],
+    ['CT62/22', '4º AÑO', 2121.34, 25456.08],
+    [],
+    ['FPI CT21/24 — 12 pagas'],
+    ['CT21/24', '1º AÑO', 1583.93, 19007.16],
+    ['CT21/24', '2º AÑO', 1697.07, 20364.84],
+    ['CT21/24', '3º AÑO', 2121.34, 25456.08],
+    ['CT21/24', '4º AÑO', 2121.34, 25456.08],
+    [],
+    ['FPI CT57/24 — 12 pagas'],
+    ['CT57/24', '1º AÑO', 1697.07, 20364.84],
+    ['CT57/24', '2º AÑO', 2121.34, 25456.08],
+    ['CT57/24', '3º AÑO', 2121.34, 25456.08],
+    ['CT57/24', '4º AÑO', 2121.34, 25456.08],
+    [],
+    ['FPI CT74/24 — 12 pagas'],
+    ['CT74/24', '1º AÑO', 1697.07, 20364.84],
+    ['CT74/24', '2º AÑO', 2121.34, 25456.08],
+    ['CT74/24', '3º AÑO', 2121.34, 25456.08],
+    ['CT74/24', '4º AÑO', 2121.34, 25456.08],
+    [],
+    ['FPI CT50/25 — 12 pagas'],
+    ['CT50/25', '1º AÑO', 1697.07, 20364.84],
+    ['CT50/25', '2º AÑO', 2121.34, 25456.08],
+    ['CT50/25', '3º AÑO', 2121.34, 25456.08],
+    ['CT50/25', '4º AÑO', 2121.34, 25456.08],
+    [],
+    ['FPI CT65/25 — 12 pagas (tarifa plana)'],
+    ['CT65/25', '1º AÑO', 2121.34, 25456.08],
+    ['CT65/25', '2º AÑO', 2121.34, 25456.08],
+    ['CT65/25', '3º AÑO', 2121.34, 25456.08],
+    ['CT65/25', '4º AÑO', 2121.34, 25456.08],
+    [],
+    ['CM CT65/22 y CT85/23'],
+    ['CT65/22 · CT85/23', '1º AÑO', 1510.45, ''],
+    ['CT65/22 · CT85/23', '2º AÑO', 1510.45, ''],
+    ['CT65/22 · CT85/23', '3º AÑO', 1618.34, ''],
+    ['CT65/22 · CT85/23', '4º AÑO', 2022.92, ''],
+    [],
+    ['CM CT2/25 (Conv. 2024)'],
+    ['CT2/25', '1º AÑO', 1357.66, ''],
+    ['CT2/25', '2º AÑO', 1357.66, ''],
+    ['CT2/25', '3º AÑO', 1454.63, ''],
+    ['CT2/25', '4º AÑO', 1818.29, ''],
+    [],
+    ['POSDOCTORALES — 14 PAGAS'],
+    ['Programa / Convocatoria', 'Salario bruto mensual (€)', 'Total anual (€)'],
+    ['Ramón y Cajal / acceso general (ant. conv. 2021)', 2848.19, 39874.66],
+    ['Atracción de Talento — Modalidad 1', 3646.82, 51055.48],
+    ['Atracción de Talento — Modalidad 2', 2676.58, 37472.12],
+    ['Beatriz Galindo 2022 Junior', 2890.28, 40463.92],
+    ['Beatriz Galindo 2022 Senior', 5550.71, 77709.94],
+    ['Contrato Posdoctoral ATRAE', 6020.3, 84284.2],
+    ['Atracción del Talento César Nombela 2025', 3262.5, 45675],
+    ['Contratos Posd. Beatriz Galindo 2025', 2798.13, 39173.82],
+    ['Posdoctorales Harvard 2025', 2009.25, 28129.5],
+    ['Ramón Areces 2025', 2770.38, 38785.32],
+    ['Ramón Areces 2026', 2783.74, 38972.36],
+    [],
+    ['POSDOCTORALES — 12 PAGAS'],
+    ['Programa / Convocatoria', 'Salario bruto mensual (€)', 'Total anual (€)'],
+    ['Ramón y Cajal 2021', 3323.71, 39884.52],
+    ['Ramón y Cajal 2021 — Joven investigador', 2989.1, 35869.2],
+    ['RyC 2021 — Segunda fase', 3374.88, 40498.56],
+    ['Ramón y Cajal 2022', 3306.84, 39682.08],
+    ['Atracción de Talento César Nombela 2023', 4234.08, 50808.96],
+    ['Atracción del Talento César Nombela 2024', 3467.92, 41615.04],
+    ['Juan de la Cierva 2022', 2252.95, 27035.4],
+    ['Juan de la Cierva 2023', 2427.55, 29130.6],
+    ['Juan de la Cierva 2024', 2537.5, 30450],
+    ['Ramón y Cajal 2023', 3290.4, 39484.8],
+    ['Ramón y Cajal 2024', 3210.14, 38521.68],
+  ];
+  return rows;
+}
+
+function exportXLSX() {
+  const rows = buildExportRows();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!merges'] = [
+    {s:{r:0,c:0},e:{r:0,c:3}},
+    {s:{r:1,c:0},e:{r:1,c:3}},
+    {s:{r:2,c:0},e:{r:2,c:3}},
+  ];
+  ws['!cols'] = [{wch:45},{wch:12},{wch:28},{wch:22}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Retribuciones 2026');
+  XLSX.writeFile(wb, 'UCM_Retribuciones_Predoct_Posdoct_2026.xlsx');
+}
+
+function exportCSV() {
+  const rows = buildExportRows();
+  const csv = 'sep=;\r\n' + rows.map(r =>
+    r.map(c => {
+      const s = c == null ? '' : String(c);
+      return s.includes(';') || s.includes('"') ? `"${s.replace(/"/g,'""')}"` : s;
+    }).join(';')
+  ).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8;'}));
+  a.download = 'UCM_Retribuciones_Predoct_Posdoct_2026.csv';
+  a.click();
+}
+</script>
+</body>
+</html>
